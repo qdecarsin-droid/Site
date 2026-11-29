@@ -8,6 +8,7 @@ Site 100 % statique : HTML, CSS et JavaScript, sans dépendance ni build. Les do
 | Section | Ce que ça fait |
 |---|---|
 | **Accueil** | Tableau de bord : prochaine deadline, pomodoros du jour, moyenne, conseil du jour |
+| **Cours** | 8 cours écrits (HTML et ses balises, CSS, Git, C#, Unity, Unreal, Godot, Blender) : leçons pas à pas, code copiable, bac à sable HTML/CSS en direct, raccourcis, vidéos conseillées, docs et quiz, avec suivi de progression. Contenu dans `courses.js` |
 | **Focus** | Minuteur Pomodoro (durées réglables, enchaînement auto, son, notifications, historique 7 jours, touche Espace) |
 | **Deadlines** | Rendus/exams/jams avec compte à rebours, priorités, export **.ics** (rappel la veille), sauvegarde/import JSON |
 | **Moyenne** | Moyenne pondérée /20, mention, et **note nécessaire** sur les évaluations restantes pour atteindre un objectif |

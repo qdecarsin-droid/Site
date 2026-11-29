@@ -24,6 +24,7 @@
   </div>
   <nav class="nav" aria-label="Sections">
     <a href="#accueil" data-route="accueil"><span>⌂</span>Accueil</a>
+    <a href="#cours" data-route="cours"><span>▶</span>Cours</a>
     <a href="#focus" data-route="focus"><span>◷</span>Focus</a>
     <a href="#deadlines" data-route="deadlines"><span>⚑</span>Deadlines</a>
     <a href="#moyenne" data-route="moyenne"><span>∑</span>Moyenne</a>
@@ -78,12 +79,34 @@
 
   <h2 class="h-sec">Accès rapide</h2>
   <div class="grid quick">
+    <a class="card qlink" href="#cours"><b>▶ Suivre un cours</b><span>HTML, CSS, Git, C#, Unity, Unreal, Godot, Blender</span></a>
     <a class="card qlink" href="#focus"><b>◷ Lancer un focus</b><span>25 min, zéro distraction</span></a>
     <a class="card qlink" href="#deadlines"><b>⚑ Ajouter un rendu</b><span>Compte à rebours + export agenda</span></a>
     <a class="card qlink" href="#jam"><b>⚡ Idée de jam</b><span>Thème, genre, contrainte</span></a>
     <a class="card qlink" href="#gdd"><b>✎ Écrire un GDD</b><span>Formulaire → Markdown</span></a>
     <a class="card qlink" href="#outils"><b>⚙ Calculateurs</b><span>Frame budget, palettes, VRAM…</span></a>
     <a class="card qlink" href="#ressources"><b>★ Assets gratuits</b><span>3D, sons, sprites, tutos</span></a>
+  </div>
+</section>
+
+<!-- ============ COURS ============ -->
+<section id="cours" class="view">
+  <div id="coursList">
+    <header class="page-head">
+      <h1>Cours</h1>
+      <p class="lead">Des cours écrits pas à pas pour chaque outil, avec exemples de code, raccourcis, vidéos conseillées et un quiz pour vérifier que c'est acquis. Ta progression est enregistrée.</p>
+    </header>
+    <div class="chips" id="coursTrack"></div>
+    <div class="grid course-grid" id="coursCards"></div>
+  </div>
+
+  <div id="coursDetail" hidden>
+    <button class="btn ghost small" id="coursBack" type="button">← Tous les cours</button>
+    <header class="course-head" id="coursHead"></header>
+    <div class="course-layout">
+      <nav class="card lesson-nav" id="lessonNav" aria-label="Leçons"></nav>
+      <article class="card lesson" id="lessonBody" tabindex="-1"></article>
+    </div>
   </div>
 </section>
 
@@ -402,6 +425,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
+<script src="courses.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

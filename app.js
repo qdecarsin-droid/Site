@@ -533,6 +533,181 @@ function renderDash() {
   $("#dashAvg").textContent = avg == null ? "—" : `${fmt(avg)}/20`;
   $("#dashAvgMention").textContent = avg == null ? "Ajoute tes notes" : mention(avg);
 }
+/* =========================================================
+   COURS
+   ========================================================= */
+const C = window.COURSES || [];
+const cProg = store.get("coursProg", {});   // { idCours: [indices des leçons lues] }
+const cQuiz = store.get("coursQuiz", {});   // { idCours: meilleur score }
+let cTrackF = "Tous", cur = null, curLesson = 0;
+
+const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+function hl(code, lang) {
+  let h = esc(code);
+  const span = m => `<span class="c-com">${m}</span>`;
+  if (lang === "html") h = h.replace(/&lt;!--[\s\S]*?--&gt;/g, span);
+  if (["csharp", "cpp", "css"].includes(lang)) h = h.replace(/\/\*[\s\S]*?\*\//g, span);
+  if (["csharp", "cpp"].includes(lang)) h = h.replace(/(^|[^:"])(\/\/[^\n]*)/gm, (m, a, b) => a + span(b));
+  if (["bash", "gdscript", "text"].includes(lang)) h = h.replace(/(^|\s)(#[^\n]*)/gm, (m, a, b) => a + span(b));
+  return h;
+}
+const langName = { html: "HTML", css: "CSS", csharp: "C#", cpp: "C++", gdscript: "GDScript", bash: "Terminal", text: "" };
+
+function courseDone(c) { return (cProg[c.id] || []).length; }
+function renderCourseCards() {
+  const tracks = ["Tous", ...new Set(C.map(c => c.track))];
+  $("#coursTrack").innerHTML = tracks.map(t => `<button type="button" class="chip${t === cTrackF ? " on" : ""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  $("#coursCards").innerHTML = C.filter(c => cTrackF === "Tous" || c.track === cTrackF).map(c => {
+    const pct = Math.round(courseDone(c) / c.lessons.length * 100);
+    return `<button type="button" class="card course-card" data-id="${c.id}" style="--cc:${c.color}">
+      <span class="c-icon">${esc(c.icon)}</span>
+      <b>${esc(c.name)}</b>
+      <p>${esc(c.intro)}</p>
+      <span class="c-meta">${esc(c.level)} · ${c.lessons.length} leçons · ${esc(c.time)} · ${c.videos.length} vidéos</span>
+      <span class="meter thin"><span style="width:${pct}%"></span></span>
+      <span class="c-meta">${pct ? (pct === 100 ? "✓ Terminé" : `${pct} % lu`) : "Pas commencé"}${cQuiz[c.id] != null ? ` · quiz ${cQuiz[c.id]}/${c.quiz.length}` : ""}</span>
+    </button>`;
+  }).join("");
+}
+$("#coursTrack").addEventListener("click", e => { if (e.target.dataset.t) { cTrackF = e.target.dataset.t; renderCourseCards(); } });
+$("#coursCards").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) openCourse(b.dataset.id); });
+$("#coursBack").addEventListener("click", () => { cur = null; store.set("coursCur", null); showCourseList(); });
+
+function showCourseList() {
+  $("#coursList").hidden = false; $("#coursDetail").hidden = true; renderCourseCards();
+}
+function openCourse(id, lesson) {
+  cur = C.find(c => c.id === id); if (!cur) return showCourseList();
+  const read = cProg[cur.id] || [];
+  curLesson = lesson ?? (read.length && read.length < cur.lessons.length ? cur.lessons.findIndex((_, i) => !read.includes(i)) : 0);
+  store.set("coursCur", id);
+  $("#coursList").hidden = true; $("#coursDetail").hidden = false;
+  $("#coursHead").style.setProperty("--cc", cur.color);
+  $("#coursHead").innerHTML = `<span class="c-icon">${esc(cur.icon)}</span><div><h1>${esc(cur.name)}</h1><p class="lead">${esc(cur.intro)}</p>
+    <span class="c-meta">${esc(cur.track)} · ${esc(cur.level)} · ${esc(cur.time)}</span></div>`;
+  renderLesson();
+  window.scrollTo(0, 0);
+}
+// Les pages « bonus » après les leçons : vidéos & docs, raccourcis, quiz
+const extras = [["videos", "▶ Vidéos & docs"], ["keys", "⌨ Raccourcis"], ["quiz", "✔ Quiz"]];
+function renderLessonNav() {
+  const read = cProg[cur.id] || [];
+  const n = cur.lessons.length;
+  $("#lessonNav").innerHTML = `<div class="row between"><small class="c-meta">Progression</small><small class="c-meta">${read.length}/${n}</small></div>
+    <span class="meter thin"><span style="width:${read.length / n * 100}%"></span></span>
+    <ol>${cur.lessons.map((l, i) => `<li><button type="button" data-l="${i}" class="${i === curLesson ? "on" : ""}">
+      <span class="ln ${read.includes(i) ? "ok" : ""}">${read.includes(i) ? "✓" : i + 1}</span>${esc(l.t)}</button></li>`).join("")}</ol>
+    <ul>${extras.map(([k, l], j) => `<li><button type="button" data-l="${n + j}" class="${curLesson === n + j ? "on" : ""}">${l}</button></li>`).join("")}</ul>`;
+}
+$("#lessonNav").addEventListener("click", e => {
+  const b = e.target.closest("[data-l]"); if (!b) return;
+  curLesson = +b.dataset.l; renderLesson();
+  if (innerWidth < 900) $("#lessonBody").scrollIntoView({ block: "start" });
+});
+
+function block(b, li, bi) {
+  if (typeof b === "string") return `<p>${inline(b)}</p>`;
+  if (b.code != null) return `<div class="code"><div class="code-bar"><span>${langName[b.lang] || ""}</span><button type="button" class="copy-code">Copier</button></div><pre><code>${hl(b.code, b.lang)}</code></pre></div>`;
+  if (b.list) return `<ul class="bullets">${b.list.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`;
+  if (b.keys) return keysTable(b.keys);
+  if (b.tip) return `<div class="callout tip-c"><b>Astuce</b><p>${inline(b.tip)}</p></div>`;
+  if (b.warn) return `<div class="callout warn-c"><b>Attention</b><p>${inline(b.warn)}</p></div>`;
+  if (b.sandbox != null) {
+    const key = `${cur.id}-${li}-${bi}`;
+    return `<div class="sandbox" data-key="${key}"><div class="code-bar"><span>Bac à sable · modifie le code</span><button type="button" class="sb-reset">Réinitialiser</button></div>
+      <div class="sb-grid"><textarea spellcheck="false" aria-label="Code HTML à modifier">${esc(store.get("sb:" + key, b.sandbox))}</textarea><div class="sb-out" aria-label="Aperçu"></div></div></div>`;
+  }
+  return "";
+}
+const keysTable = keys => `<div class="keys">${keys.map(([k, d]) => `<div><kbd>${esc(k)}</kbd><span>${esc(d)}</span></div>`).join("")}</div>`;
+
+function renderSandbox(box) {
+  const out = box.querySelector(".sb-out");
+  const root = out.shadowRoot || out.attachShadow({ mode: "open" });
+  const src = box.querySelector("textarea").value.replace(/(^|[\s,}])body(\s*[{,])/g, "$1.sb-body$2");
+  root.innerHTML = `<style>:host{display:block;background:#fff;color:#111}.sb-body{padding:12px;font-family:Georgia,serif;line-height:1.4}</style><div class="sb-body">${src}</div>`;
+}
+
+function renderLesson() {
+  renderLessonNav();
+  const n = cur.lessons.length; const el = $("#lessonBody");
+  let html = "";
+  if (curLesson < n) {
+    const l = cur.lessons[curLesson]; const read = (cProg[cur.id] || []).includes(curLesson);
+    html = `<small class="c-meta">Leçon ${curLesson + 1} / ${n}</small><h2>${esc(l.t)}</h2>${l.body.map((b, bi) => block(b, curLesson, bi)).join("")}
+      <div class="lesson-foot">
+        <button type="button" class="btn ghost" data-go="${curLesson - 1}" ${curLesson ? "" : "disabled"}>← Précédente</button>
+        <button type="button" class="btn ${read ? "ghost" : "primary"}" id="markRead">${read ? "✓ Leçon lue" : "J'ai compris, suivante →"}</button>
+      </div>`;
+  } else if (curLesson === n) {
+    html = `<h2>Vidéos conseillées</h2>
+      <p class="muted">Chaque lien ouvre YouTube sur une recherche ciblée (tutos récents, souvent en français). Trie par date ou par vues selon ton besoin.</p>
+      <div class="vid-list">${cur.videos.map(([t, u]) => `<a class="vid" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="play">▶</span><span><b>${esc(t)}</b><small>YouTube ↗</small></span></a>`).join("")}</div>
+      <h2>Documentation et exercices</h2>
+      <ul class="links">${cur.docs.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a></li>`).join("")}</ul>
+      <div class="lesson-foot"><button type="button" class="btn ghost" data-go="${n - 1}">← Dernière leçon</button><button type="button" class="btn primary" data-go="${n + 1}">Raccourcis →</button></div>`;
+  } else if (curLesson === n + 1) {
+    html = `<h2>Raccourcis essentiels</h2><p class="muted">À garder sous la main. Les apprendre fait gagner un temps fou.</p>${keysTable(cur.keys)}
+      <div class="lesson-foot"><button type="button" class="btn ghost" data-go="${n}">← Vidéos</button><button type="button" class="btn primary" data-go="${n + 2}">Passer le quiz →</button></div>`;
+  } else {
+    html = `<h2>Quiz : ${esc(cur.name)}</h2><p class="muted">Choisis une réponse par question, puis valide.</p>
+      <form id="quizForm">${cur.quiz.map((q, qi) => `<fieldset class="q"><legend>${qi + 1}. ${esc(q.q)}</legend>
+        ${q.a.map((a, ai) => `<label class="check"><input type="radio" name="q${qi}" value="${ai}" required> ${esc(a)}</label>`).join("")}</fieldset>`).join("")}
+        <div class="lesson-foot"><button type="button" class="btn ghost" data-go="0">Revoir le cours</button><button type="submit" class="btn primary">Valider</button></div>
+        <p id="quizOut" class="need" hidden></p></form>`;
+  }
+  el.innerHTML = html;
+  $$(".sandbox", el).forEach(renderSandbox);
+}
+
+$("#lessonBody").addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go && !go.disabled) { curLesson = +go.dataset.go; renderLesson(); $("#lessonBody").scrollIntoView({ block: "start" }); return; }
+  if (e.target.id === "markRead") {
+    const read = cProg[cur.id] || [];
+    if (!read.includes(curLesson)) { cProg[cur.id] = [...read, curLesson]; store.set("coursProg", cProg); }
+    curLesson++; renderLesson(); $("#lessonBody").scrollIntoView({ block: "start" });
+    if ((cProg[cur.id] || []).length === cur.lessons.length && curLesson === cur.lessons.length) toast("Toutes les leçons lues 🎉");
+    return;
+  }
+  if (e.target.matches(".copy-code")) { copy(e.target.closest(".code").querySelector("code").textContent, "Code copié"); return; }
+  if (e.target.matches(".sb-reset")) {
+    const box = e.target.closest(".sandbox"); const [, li, bi] = box.dataset.key.match(/-(\d+)-(\d+)$/);
+    box.querySelector("textarea").value = cur.lessons[+li].body[+bi].sandbox;
+    store.set("sb:" + box.dataset.key, box.querySelector("textarea").value); renderSandbox(box);
+  }
+});
+$("#lessonBody").addEventListener("input", e => {
+  const box = e.target.closest(".sandbox"); if (!box) return;
+  store.set("sb:" + box.dataset.key, e.target.value); renderSandbox(box);
+});
+$("#lessonBody").addEventListener("keydown", e => {
+  // Tab insère une indentation dans le bac à sable
+  if (e.key === "Tab" && e.target.matches(".sandbox textarea") && !e.shiftKey) {
+    e.preventDefault(); const t = e.target, s = t.selectionStart;
+    t.setRangeText("  ", s, t.selectionEnd, "end"); t.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+});
+// Les liens du bac à sable ne doivent pas changer de page
+$("#lessonBody").addEventListener("click", e => { if (e.composedPath().some(n => n.tagName === "A" && n.closest && n.closest(".sb-body"))) e.preventDefault(); }, true);
+$("#lessonBody").addEventListener("submit", e => {
+  if (e.target.closest(".sb-body") || e.composedPath().some(n => n.classList && n.classList.contains("sb-body"))) { e.preventDefault(); return; }
+  if (e.target.id !== "quizForm") return;
+  e.preventDefault();
+  let score = 0;
+  cur.quiz.forEach((q, qi) => {
+    const fs = $$(".q", e.target)[qi]; const val = +new FormData(e.target).get("q" + qi);
+    $$("label", fs).forEach((lab, ai) => { lab.classList.toggle("right", ai === q.ok); lab.classList.toggle("wrong", ai === val && val !== q.ok); });
+    if (val === q.ok) score++;
+  });
+  cQuiz[cur.id] = Math.max(cQuiz[cur.id] || 0, score); store.set("coursQuiz", cQuiz);
+  const out = $("#quizOut"); out.hidden = false;
+  out.innerHTML = score === cur.quiz.length ? `🏆 <b>${score}/${cur.quiz.length}</b> : parfait, ce cours est acquis !`
+    : `<b>${score}/${cur.quiz.length}</b>. Les bonnes réponses sont en vert : relis les leçons concernées et retente.`;
+});
+
+{ const saved = store.get("coursCur", null); if (saved && C.some(c => c.id === saved)) openCourse(saved); else showCourseList(); }
+
 showTip();
 route();
 })();
