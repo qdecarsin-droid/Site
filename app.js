@@ -29,9 +29,24 @@ async function copy(text, msg = "Copié !") {
   }
 }
 function download(name, content, type = "text/plain") {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([content], { type }));
-  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  let framed = true; try { framed = window.self !== window.top; } catch { /* cadre cross-origin */ }
+  if (!framed) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return;
+  }
+  // Dans un cadre qui bloque les téléchargements : on affiche le contenu à copier.
+  $("#exportName").textContent = name;
+  $("#exportText").value = content;
+  $("#exportBox").hidden = false;
+  $("#exportText").focus(); $("#exportText").select();
+}
+// Confirmation en deux clics (confirm() n'est pas disponible partout)
+function confirmClick(btn, action) {
+  if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; action(); return; }
+  btn.dataset.label = btn.textContent; btn.dataset.armed = "1"; btn.textContent = "Confirmer ?";
+  setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; } }, 3000);
 }
 
 /* ---------- Thème ---------- */
@@ -42,7 +57,6 @@ $("#themeBtn").addEventListener("click", () => {
   const next = cur === "dark" ? "light" : "dark";
   applyTheme(next); store.set("theme", next);
 });
-if (!store.get("theme", null) && matchMedia("(prefers-color-scheme: light)").matches) applyTheme("light");
 
 /* ---------- Routing ---------- */
 const routes = $$(".view").map(v => v.id);
@@ -282,7 +296,7 @@ $("#gradeTbl").addEventListener("click", e => {
   GR.splice(+e.target.closest("tr").dataset.i, 1); renderGrades();
 });
 $("#gradeAdd").addEventListener("click", () => { GR.push({ n: "", g: "", c: 1 }); renderGrades(); $("#gradeTbl tbody tr:last-child input").focus(); });
-$("#gradeClear").addEventListener("click", () => { if (confirm("Effacer toutes les notes ?")) { GR = [{ n: "", g: "", c: 1 }]; renderGrades(); } });
+$("#gradeClear").addEventListener("click", e => confirmClick(e.currentTarget, () => { GR = [{ n: "", g: "", c: 1 }]; renderGrades(); toast("Notes effacées"); }));
 $("#target").addEventListener("input", updateAvg);
 renderGrades();
 
@@ -354,7 +368,9 @@ const renderGdd = () => { $("#gddOut").textContent = gddMd(); };
 $("#gddForm").addEventListener("input", e => { G[e.target.name] = e.target.value; store.set("gdd", G); renderGdd(); });
 $("#gddCopy").addEventListener("click", () => copy(gddMd(), "GDD copié"));
 $("#gddDl").addEventListener("click", () => download(`${(G.title || "GDD").replace(/[^\w-]+/g, "_")}.md`, gddMd(), "text/markdown"));
-$("#gddReset").addEventListener("click", () => { if (confirm("Vider tout le GDD ?")) { G = {}; store.set("gdd", G); $$("#gddForm [name]").forEach(el => el.value = ""); renderGdd(); } });
+$("#gddReset").addEventListener("click", e => confirmClick(e.currentTarget, () => { G = {}; store.set("gdd", G); $$("#gddForm [name]").forEach(el => el.value = ""); renderGdd(); toast("GDD vidé"); }));
+$("#exportCopy").addEventListener("click", () => copy($("#exportText").value));
+$("#exportClose").addEventListener("click", () => { $("#exportBox").hidden = true; });
 renderGdd();
 
 /* =========================================================

@@ -390,6 +390,15 @@
 
 </main>
 
+<div class="export-box" id="exportBox" hidden role="dialog" aria-modal="true" aria-labelledby="exportName">
+  <div class="card">
+    <div class="row between"><h3 id="exportName">export</h3><button class="icon-btn" id="exportClose" type="button" aria-label="Fermer">✕</button></div>
+    <p class="muted small-txt">Le téléchargement direct est bloqué ici. Copie ce contenu et colle-le dans un fichier portant ce nom.</p>
+    <textarea id="exportText" rows="12" readonly></textarea>
+    <div class="row center"><button class="btn primary" id="exportCopy" type="button">Copier</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
