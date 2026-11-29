@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Kit</title>
+  <meta name="description" content="Boîte à outils non officielle pour étudiants en jeu vidéo : focus, deadlines, moyenne, game jam, GDD, outils dev/art et ressources.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c5cff'/><path d='M9 13h4v-4h2v4h4v2h-4v4h-2v-4H9z M21 12a1.5 1.5 0 1 0 0.01 0 M24 16a1.5 1.5 0 1 0 0.01 0' fill='white'/></svg>">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<aside class="sidebar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">▲</span>
+    <div>
+      <strong>Campus Kit</strong>
+      <small>toolkit étudiant JV</small>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="#accueil" data-route="accueil"><span>⌂</span>Accueil</a>
+    <a href="#focus" data-route="focus"><span>◷</span>Focus</a>
+    <a href="#deadlines" data-route="deadlines"><span>⚑</span>Deadlines</a>
+    <a href="#moyenne" data-route="moyenne"><span>∑</span>Moyenne</a>
+    <a href="#jam" data-route="jam"><span>⚡</span>Game Jam</a>
+    <a href="#gdd" data-route="gdd"><span>✎</span>GDD</a>
+    <a href="#outils" data-route="outils"><span>⚙</span>Outils</a>
+    <a href="#ressources" data-route="ressources"><span>★</span>Ressources</a>
+    <a href="#glossaire" data-route="glossaire"><span>Aa</span>Glossaire</a>
+    <a href="#carriere" data-route="carriere"><span>↗</span>Carrière</a>
+  </nav>
+  <div class="side-foot">
+    <button class="btn ghost small" id="themeBtn" type="button">🌓 Thème</button>
+    <p>Projet étudiant non officiel. Tes données restent dans ton navigateur.</p>
+  </div>
+</aside>
+
+<main id="main">
+
+<!-- ============ ACCUEIL ============ -->
+<section id="accueil" class="view">
+  <header class="hero">
+    <p class="eyebrow" id="greet">Salut 👋</p>
+    <h1>Ta base d'opérations pour <span class="grad">survivre et briller</span> en école de jeu vidéo.</h1>
+    <p class="lead">Minuteur de focus, suivi des rendus, calcul de moyenne, générateur de game jam, modèle de GDD, calculateurs tech/art et une sélection de ressources gratuites. Tout fonctionne hors-ligne, sans compte.</p>
+  </header>
+
+  <div class="grid three">
+    <div class="card stat">
+      <small>Prochaine deadline</small>
+      <strong id="dashNext">Aucune 🎉</strong>
+      <span id="dashNextWhen" class="muted"></span>
+    </div>
+    <div class="card stat">
+      <small>Pomodoros aujourd'hui</small>
+      <strong id="dashPomo">0</strong>
+      <span class="muted" id="dashPomoMin">0 min de focus</span>
+    </div>
+    <div class="card stat">
+      <small>Moyenne actuelle</small>
+      <strong id="dashAvg">—</strong>
+      <span class="muted" id="dashAvgMention">Ajoute tes notes</span>
+    </div>
+  </div>
+
+  <div class="card tip">
+    <div>
+      <small>Conseil du jour</small>
+      <p id="tipText"></p>
+    </div>
+    <button class="btn ghost small" id="tipNext" type="button">Autre conseil ↻</button>
+  </div>
+
+  <h2 class="h-sec">Accès rapide</h2>
+  <div class="grid quick">
+    <a class="card qlink" href="#focus"><b>◷ Lancer un focus</b><span>25 min, zéro distraction</span></a>
+    <a class="card qlink" href="#deadlines"><b>⚑ Ajouter un rendu</b><span>Compte à rebours + export agenda</span></a>
+    <a class="card qlink" href="#jam"><b>⚡ Idée de jam</b><span>Thème, genre, contrainte</span></a>
+    <a class="card qlink" href="#gdd"><b>✎ Écrire un GDD</b><span>Formulaire → Markdown</span></a>
+    <a class="card qlink" href="#outils"><b>⚙ Calculateurs</b><span>Frame budget, palettes, VRAM…</span></a>
+    <a class="card qlink" href="#ressources"><b>★ Assets gratuits</b><span>3D, sons, sprites, tutos</span></a>
+  </div>
+</section>
+
+<!-- ============ FOCUS ============ -->
+<section id="focus" class="view">
+  <header class="page-head">
+    <h1>Focus</h1>
+    <p class="lead">Technique Pomodoro : un bloc de travail, une courte pause, et une longue pause toutes les 4 sessions.</p>
+  </header>
+  <div class="grid two">
+    <div class="card timer-card">
+      <div class="seg" role="tablist" id="pomoModes">
+        <button type="button" data-mode="focus" class="on">Focus</button>
+        <button type="button" data-mode="short">Pause courte</button>
+        <button type="button" data-mode="long">Pause longue</button>
+      </div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 200 200" class="ring" aria-hidden="true">
+          <circle cx="100" cy="100" r="88" class="ring-bg"/>
+          <circle cx="100" cy="100" r="88" class="ring-fg" id="ringFg"/>
+        </svg>
+        <div class="ring-label">
+          <div id="pomoTime" class="mono big">25:00</div>
+          <div id="pomoState" class="muted">Prêt ?</div>
+        </div>
+      </div>
+      <div class="row center">
+        <button class="btn primary" id="pomoStart" type="button">Démarrer</button>
+        <button class="btn ghost" id="pomoReset" type="button">Réinitialiser</button>
+        <button class="btn ghost" id="pomoSkip" type="button">Passer ⏭</button>
+      </div>
+      <label class="field">
+        <span>Sur quoi tu bosses ?</span>
+        <input id="pomoTask" type="text" placeholder="ex : rigger le perso, debug du saut, moodboard…" maxlength="80">
+      </label>
+    </div>
+    <div class="card">
+      <h3>Réglages</h3>
+      <div class="grid three tight">
+        <label class="field"><span>Focus (min)</span><input type="number" id="durFocus" min="1" max="120" value="25"></label>
+        <label class="field"><span>Courte (min)</span><input type="number" id="durShort" min="1" max="30" value="5"></label>
+        <label class="field"><span>Longue (min)</span><input type="number" id="durLong" min="1" max="60" value="15"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="pomoAuto" checked> Enchaîner automatiquement</label>
+      <label class="check"><input type="checkbox" id="pomoSound" checked> Son de fin</label>
+      <h3>Aujourd'hui</h3>
+      <div class="dots" id="pomoDots"></div>
+      <p class="muted" id="pomoTodayTxt"></p>
+      <h3>Historique (7 jours)</h3>
+      <div class="bars" id="pomoBars"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEADLINES ============ -->
+<section id="deadlines" class="view">
+  <header class="page-head">
+    <h1>Deadlines</h1>
+    <p class="lead">Rendus, exams, oraux, jams. Compte à rebours en direct et export vers ton agenda (.ics).</p>
+  </header>
+  <form class="card form-inline" id="dlForm">
+    <label class="field grow"><span>Intitulé</span><input id="dlTitle" required maxlength="100" placeholder="ex : Rendu prototype Unity – module Gameplay"></label>
+    <label class="field"><span>Type</span>
+      <select id="dlType">
+        <option>Rendu</option><option>Examen</option><option>Oral</option><option>Game Jam</option><option>Projet</option><option>Perso</option>
+      </select>
+    </label>
+    <label class="field"><span>Date & heure</span><input id="dlDate" type="datetime-local" required></label>
+    <label class="field"><span>Priorité</span>
+      <select id="dlPrio"><option value="1">Basse</option><option value="2" selected>Moyenne</option><option value="3">Haute</option></select>
+    </label>
+    <button class="btn primary" type="submit">Ajouter</button>
+  </form>
+  <div class="row between wrap">
+    <div class="seg" id="dlFilter">
+      <button type="button" data-f="todo" class="on">À faire</button>
+      <button type="button" data-f="done">Terminées</button>
+      <button type="button" data-f="all">Toutes</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost small" id="dlIcs" type="button">Exporter .ics</button>
+      <button class="btn ghost small" id="dlExport" type="button">Sauvegarder JSON</button>
+      <label class="btn ghost small file-btn">Importer JSON<input type="file" id="dlImport" accept="application/json"></label>
+    </div>
+  </div>
+  <ul class="dl-list" id="dlList"></ul>
+</section>
+
+<!-- ============ MOYENNE ============ -->
+<section id="moyenne" class="view">
+  <header class="page-head">
+    <h1>Calcul de moyenne</h1>
+    <p class="lead">Notes sur 20 avec coefficients. Trouve aussi la note qu'il te faut pour atteindre ton objectif.</p>
+  </header>
+  <div class="grid two wide-left">
+    <div class="card">
+      <table class="tbl" id="gradeTbl">
+        <thead><tr><th>Matière / évaluation</th><th>Note /20</th><th>Coef</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="row">
+        <button class="btn ghost small" id="gradeAdd" type="button">+ Ajouter une ligne</button>
+        <button class="btn ghost small" id="gradeClear" type="button">Tout effacer</button>
+      </div>
+      <p class="muted small-txt">Laisse la note vide pour une évaluation pas encore passée : elle comptera dans le calcul « note nécessaire ».</p>
+    </div>
+    <div class="card">
+      <div class="avg-box">
+        <small>Moyenne pondérée</small>
+        <div class="mono huge" id="avgOut">—</div>
+        <div class="pill" id="avgMention">—</div>
+      </div>
+      <div class="meter"><div id="avgBar"></div><i style="left:50%"></i></div>
+      <h3>Objectif</h3>
+      <label class="field"><span>Moyenne visée</span><input type="number" id="target" min="0" max="20" step="0.1" value="12"></label>
+      <p id="needOut" class="need"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GAME JAM ============ -->
+<section id="jam" class="view">
+  <header class="page-head">
+    <h1>Game Jam</h1>
+    <p class="lead">Génère un concept, verrouille ce qui te plaît, relance le reste. Puis suis le plan de bataille.</p>
+  </header>
+  <div class="card jam-gen">
+    <div class="jam-slots" id="jamSlots"></div>
+    <div class="row center">
+      <button class="btn primary" id="jamRoll" type="button">🎲 Générer</button>
+      <button class="btn ghost" id="jamCopy" type="button">Copier le concept</button>
+    </div>
+  </div>
+  <div class="grid two">
+    <div class="card">
+      <h3>Plan de bataille (jam de 48 h)</h3>
+      <ul class="checklist" id="jamPlan"></ul>
+      <button class="btn ghost small" id="jamPlanReset" type="button">Réinitialiser</button>
+    </div>
+    <div class="card">
+      <h3>Règles d'or</h3>
+      <ul class="bullets">
+        <li><b>Scope ÷ 3.</b> Ce que tu crois faire en 48 h, tu le fais en 3 jours. Coupe tout de suite.</li>
+        <li><b>Jouable en 6 h.</b> Un cube qui bouge et une condition de victoire avant la fin du premier jour.</li>
+        <li><b>Une seule mécanique,</b> poussée à fond, vaut mieux que cinq à moitié.</li>
+        <li><b>Le son, c'est 50 % du feeling.</b> sfxr + 1 musique libre = énorme gain.</li>
+        <li><b>Juice :</b> screen shake, particules, squash & stretch, hit-stop.</li>
+        <li><b>Build web</b> (WebGL/HTML5) : beaucoup plus de joueurs testent ton jeu.</li>
+        <li><b>Tutoriel intégré :</b> personne ne lit la page itch. Montre les contrôles à l'écran.</li>
+        <li><b>Dors.</b> Une équipe épuisée introduit plus de bugs qu'elle n'en corrige.</li>
+        <li><b>Git dès la minute 1,</b> et une build de secours toutes les 6 h.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GDD ============ -->
+<section id="gdd" class="view">
+  <header class="page-head">
+    <h1>Générateur de GDD</h1>
+    <p class="lead">Remplis les champs : le Game Design Document se génère en Markdown, prêt à coller dans Notion, GitHub ou Google Docs. Sauvegarde automatique.</p>
+  </header>
+  <div class="grid two">
+    <form class="card gdd-form" id="gddForm" autocomplete="off"></form>
+    <div class="card sticky">
+      <div class="row between">
+        <h3>Aperçu Markdown</h3>
+        <div class="row">
+          <button class="btn ghost small" id="gddCopy" type="button">Copier</button>
+          <button class="btn ghost small" id="gddDl" type="button">.md</button>
+          <button class="btn ghost small" id="gddReset" type="button">Vider</button>
+        </div>
+      </div>
+      <pre class="md-out" id="gddOut"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OUTILS ============ -->
+<section id="outils" class="view">
+  <header class="page-head">
+    <h1>Outils</h1>
+    <p class="lead">Calculateurs rapides pour la prog, l'art et la prod.</p>
+  </header>
+  <div class="grid two">
+    <div class="card">
+      <h3>⏱ Frame budget</h3>
+      <label class="field"><span>FPS cible</span><input type="number" id="fpsIn" value="60" min="1" max="1000"></label>
+      <p class="result" id="fpsOut"></p>
+      <div class="chips" id="fpsChips"></div>
+    </div>
+
+    <div class="card">
+      <h3>🖥 Résolution & pixel art</h3>
+      <div class="grid two tight">
+        <label class="field"><span>Résolution de base (px)</span><input type="text" id="baseRes" value="320x180"></label>
+        <label class="field"><span>Écran cible</span><input type="text" id="targetRes" value="1920x1080"></label>
+      </div>
+      <p class="result" id="resOut"></p>
+    </div>
+
+    <div class="card">
+      <h3>🎨 Générateur de palette</h3>
+      <div class="row">
+        <input type="color" id="palBase" value="#7c5cff" aria-label="Couleur de base">
+        <select id="palMode" aria-label="Harmonie">
+          <option value="comp">Complémentaire</option>
+          <option value="ana">Analogue</option>
+          <option value="tri">Triadique</option>
+          <option value="split">Complémentaire divisée</option>
+          <option value="tetra">Tétradique</option>
+          <option value="mono">Monochrome</option>
+          <option value="ramp">Ramp pixel art (hue shift)</option>
+        </select>
+        <button class="btn ghost small" id="palRand" type="button">🎲</button>
+      </div>
+      <div class="swatches" id="palOut"></div>
+      <p class="muted small-txt">Clique une couleur pour copier son hex.</p>
+    </div>
+
+    <div class="card">
+      <h3>🧊 Mémoire d'une texture</h3>
+      <div class="grid three tight">
+        <label class="field"><span>Largeur</span><select id="texW"></select></label>
+        <label class="field"><span>Hauteur</span><select id="texH"></select></label>
+        <label class="field"><span>Format</span>
+          <select id="texF">
+            <option value="4">RGBA8 (4 o/px)</option>
+            <option value="3">RGB8 (3 o/px)</option>
+            <option value="8">RGBA16F (8 o/px)</option>
+            <option value="1">BC7 / DXT5 (1 o/px)</option>
+            <option value="0.5">BC1 / DXT1 (0,5 o/px)</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="texMip" checked> Avec mipmaps (+33 %)</label>
+      <p class="result" id="texOut"></p>
+    </div>
+
+    <div class="card">
+      <h3>📐 Ratio d'aspect</h3>
+      <div class="grid three tight">
+        <label class="field"><span>Largeur</span><input type="number" id="arW" value="1920"></label>
+        <label class="field"><span>Hauteur</span><input type="number" id="arH" value="1080"></label>
+        <label class="field"><span>Nouvelle largeur</span><input type="number" id="arNW" value="1280"></label>
+      </div>
+      <p class="result" id="arOut"></p>
+    </div>
+
+    <div class="card">
+      <h3>🌿 Git express</h3>
+      <ul class="cmds" id="gitCmds"></ul>
+      <p class="muted small-txt">Pense à <code>git lfs track "*.psd"</code> pour les gros fichiers binaires, et à un <code>.gitignore</code> adapté à ton moteur (Library/, Intermediate/, .godot/…).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESSOURCES ============ -->
+<section id="ressources" class="view">
+  <header class="page-head">
+    <h1>Ressources</h1>
+    <p class="lead">Une sélection d'outils, d'assets et de cours, gratuits pour la plupart. Filtre par filière ou par catégorie.</p>
+  </header>
+  <div class="card filters">
+    <input type="search" id="resSearch" placeholder="Rechercher (ex : shader, sons, sprites, marketing…)" aria-label="Rechercher une ressource">
+    <div class="chips" id="resTrack"></div>
+    <div class="chips" id="resCat"></div>
+  </div>
+  <p class="muted" id="resCount"></p>
+  <div class="grid res-grid" id="resList"></div>
+</section>
+
+<!-- ============ GLOSSAIRE ============ -->
+<section id="glossaire" class="view">
+  <header class="page-head">
+    <h1>Glossaire</h1>
+    <p class="lead">Le jargon du game dev, de l'art et de l'esport, expliqué simplement.</p>
+  </header>
+  <input type="search" id="glSearch" class="big-search" placeholder="Chercher un terme…" aria-label="Chercher un terme">
+  <dl class="glossary" id="glList"></dl>
+</section>
+
+<!-- ============ CARRIERE ============ -->
+<section id="carriere" class="view">
+  <header class="page-head">
+    <h1>Carrière & stage</h1>
+    <p class="lead">Checklist de portfolio selon ton profil, préparation d'entretien et où chercher.</p>
+  </header>
+  <div class="seg" id="careerTrack"></div>
+  <div class="grid two">
+    <div class="card">
+      <div class="row between"><h3>Checklist portfolio</h3><span class="pill" id="careerPct">0 %</span></div>
+      <div class="meter thin"><div id="careerBar"></div></div>
+      <ul class="checklist" id="careerList"></ul>
+    </div>
+    <div class="card">
+      <h3>Questions d'entretien fréquentes</h3>
+      <ul class="bullets" id="careerQ"></ul>
+      <h3>Où chercher</h3>
+      <ul class="links" id="careerLinks"></ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
