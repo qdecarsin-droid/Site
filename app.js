@@ -604,6 +604,7 @@ let tipI = Math.floor(Date.now() / 864e5) % K.tips.length;
 const showTip = () => $("#tipText").textContent = K.tips[tipI];
 $("#tipNext").addEventListener("click", () => { tipI = (tipI + 1) % K.tips.length; showTip(); });
 function renderDash() {
+  renderDashClass();
   const h = new Date().getHours();
   $("#greet").textContent = h < 6 ? "Encore debout ? 🌙 Pense à dormir." : h < 12 ? "Bonjour ☀️" : h < 18 ? "Bon après-midi 👋" : "Bonsoir 🌆";
   const next = DL.filter(x => !x.done).sort((a, b) => a.date - b.date)[0];
@@ -635,7 +636,7 @@ function hl(code, lang) {
   if (["bash", "gdscript", "text"].includes(lang)) h = h.replace(/(^|\s)(#[^\n]*)/gm, (m, a, b) => a + span(b));
   return h;
 }
-const guessLang = id => ({ html: "html", css: "css", git: "bash", csharp: "csharp", unity: "csharp", unreal: "cpp", godot: "gdscript", blender: "text" })[id] || "text";
+const guessLang = id => ({ gamedesign: "text", pixelart: "text", html: "html", css: "css", git: "bash", csharp: "csharp", unity: "csharp", unreal: "cpp", godot: "gdscript", blender: "text" })[id] || "text";
 const langName = { html: "HTML", css: "CSS", csharp: "C#", cpp: "C++", gdscript: "GDScript", bash: "Terminal", text: "" };
 
 function courseDone(c) { return readList(c).length; }
@@ -682,7 +683,7 @@ function renderLessonNav() {
     <span class="meter thin"><span style="width:${done / n * 100}%"></span></span>
     <ol>${cur.lessons.map((l, i) => `<li><button type="button" data-l="${i}" class="${i === curLesson ? "on" : ""}">
       <span class="ln ${isRead(cur, i) ? "ok" : ""}">${isRead(cur, i) ? "✓" : i + 1}</span>${esc(l.t)}</button></li>`).join("")}</ol>
-    <ul>${extras.map(([k, l], j) => `<li><button type="button" data-l="${n + j}" class="${curLesson === n + j ? "on" : ""}">${l}</button></li>`).join("")}</ul>`;
+    <ul>${extras.map(([k, l], j) => `<li><button type="button" data-l="${n + j}" class="${curLesson === n + j ? "on" : ""}">${k === "keys" && cur.keysTitle ? "⌨ Mémo" : l}</button></li>`).join("")}</ul>`;
 }
 $("#lessonNav").addEventListener("click", e => {
   const b = e.target.closest("[data-l]"); if (!b) return;
@@ -733,10 +734,10 @@ function renderLesson() {
       <p class="muted">Chaque lien ouvre YouTube sur une recherche ciblée (tutos récents, souvent en français). Trie par date ou par vues selon ton besoin.</p>
       <div class="vid-list">${cur.videos.map(([t, u]) => `<a class="vid" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="play">▶</span><span><b>${esc(t)}</b><small>YouTube ↗</small></span></a>`).join("")}</div>
       <h2>Documentation et exercices</h2>
-      <ul class="links">${cur.docs.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a></li>`).join("")}</ul>
-      <div class="lesson-foot"><button type="button" class="btn ghost" data-go="${n - 1}">← Dernière leçon</button><button type="button" class="btn primary" data-go="${n + 1}">Raccourcis →</button></div>`;
+      <ul class="links">${cur.docs.map(([t, u]) => u.startsWith("#") ? `<li><a href="${esc(u)}">${esc(t)} →</a></li>` : `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a></li>`).join("")}</ul>
+      <div class="lesson-foot"><button type="button" class="btn ghost" data-go="${n - 1}">← Dernière leçon</button><button type="button" class="btn primary" data-go="${n + 1}">${cur.keysTitle ? "Mémo" : "Raccourcis"} →</button></div>`;
   } else if (curLesson === n + 1) {
-    html = `<h2>Raccourcis essentiels</h2><p class="muted">À garder sous la main. Les apprendre fait gagner un temps fou.</p>${keysTable(cur.keys)}
+    html = `<h2>${esc(cur.keysTitle || "Raccourcis essentiels")}</h2><p class="muted">${cur.keysTitle ? "Les notions clés du cours, à garder sous la main." : "À garder sous la main. Les apprendre fait gagner un temps fou."}</p>${keysTable(cur.keys)}
       <div class="lesson-foot"><button type="button" class="btn ghost" data-go="${n}">← Vidéos</button><button type="button" class="btn primary" data-go="${n + 2}">Passer le quiz →</button></div>`;
   } else {
     html = `<h2>Quiz : ${esc(cur.name)}</h2><p class="muted">Choisis une réponse par question, puis valide.</p>
@@ -796,6 +797,224 @@ $("#lessonBody").addEventListener("submit", e => {
 
 { const saved = store.get("coursCur", null); if (saved && C.some(c => c.id === saved)) openCourse(saved); else showCourseList(); }
 
+/* =========================================================
+   PLANNING (emploi du temps)
+   ========================================================= */
+const DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+const TT_COLORS = ["#7c5cff", "#22d3ee", "#34d399", "#fbbf24", "#f87171", "#f472b6", "#a3e635", "#fb923c"];
+let TT = store.get("timetable", null);
+if (!Array.isArray(TT)) {
+  // Exemple affiché au premier lancement, à remplacer par ses vrais cours
+  TT = [
+    { id: "ex1", name: "Exemple : Programmation gameplay", day: 1, start: "09:00", end: "12:00", room: "Salle 204", color: TT_COLORS[0] },
+    { id: "ex2", name: "Exemple : Game design", day: 1, start: "13:30", end: "16:30", room: "Amphi", color: TT_COLORS[1] },
+    { id: "ex3", name: "Exemple : Modélisation 3D", day: 3, start: "09:00", end: "12:30", room: "Lab 3D", color: TT_COLORS[3] },
+    { id: "ex4", name: "Exemple : Projet de groupe", day: 4, start: "14:00", end: "18:00", room: "Open space", color: TT_COLORS[2] }
+  ];
+}
+let ttColor = TT_COLORS[0], ttEdit = null;
+const toMin = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
+const hhmm = m => `${Math.floor(m / 60)}h${pad(m % 60)}`;
+const saveTT = () => { store.set("timetable", TT); renderTT(); };
+
+$("#ttColors").innerHTML = TT_COLORS.map(c => `<button type="button" role="radio" aria-label="Couleur ${c}" data-c="${c}" style="background:${c}"></button>`).join("");
+function pickColor(c) { ttColor = c; $$("#ttColors button").forEach(b => b.setAttribute("aria-checked", b.dataset.c === c)); }
+$("#ttColors").addEventListener("click", e => { if (e.target.dataset.c) pickColor(e.target.dataset.c); });
+pickColor(ttColor);
+
+const delBtn = document.createElement("button");
+delBtn.type = "button"; delBtn.className = "btn ghost"; delBtn.textContent = "Supprimer"; delBtn.hidden = true;
+const cancelBtn = document.createElement("button");
+cancelBtn.type = "button"; cancelBtn.className = "btn ghost"; cancelBtn.textContent = "Annuler"; cancelBtn.hidden = true;
+$("#ttSubmit").after(delBtn, cancelBtn);
+function resetTTForm() {
+  ttEdit = null; $("#ttName").value = ""; $("#ttRoom").value = "";
+  $("#ttSubmit").textContent = "Ajouter"; delBtn.hidden = cancelBtn.hidden = true;
+}
+cancelBtn.addEventListener("click", resetTTForm);
+delBtn.addEventListener("click", () => { TT = TT.filter(x => x.id !== ttEdit); resetTTForm(); saveTT(); toast("Créneau supprimé"); });
+
+$("#ttForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const s = toMin($("#ttStart").value), en = toMin($("#ttEnd").value);
+  if (!(en > s)) return toast("L'heure de fin doit être après le début");
+  const item = { id: ttEdit || Date.now().toString(36), name: $("#ttName").value.trim().slice(0, 60), day: +$("#ttDay").value,
+    start: $("#ttStart").value, end: $("#ttEnd").value, room: $("#ttRoom").value.trim().slice(0, 30), color: ttColor };
+  if (!item.name) return;
+  // Le premier vrai ajout retire les exemples
+  if (!ttEdit && TT.every(x => String(x.id).startsWith("ex"))) TT = [];
+  TT = ttEdit ? TT.map(x => x.id === ttEdit ? item : x) : [...TT, item];
+  toast(ttEdit ? "Créneau modifié" : "Cours ajouté");
+  resetTTForm(); saveTT();
+});
+$("#ttClear").addEventListener("click", e => confirmClick(e.currentTarget, () => { TT = []; resetTTForm(); saveTT(); toast("Emploi du temps vidé"); }));
+
+function renderTT() {
+  const days = TT.some(x => x.day === 6) ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
+  const from = Math.min(8 * 60, ...TT.map(x => Math.floor(toMin(x.start) / 60) * 60));
+  const to = Math.max(19 * 60, ...TT.map(x => Math.ceil(toMin(x.end) / 60) * 60));
+  const H = 52; // px par heure
+  const height = (to - from) / 60 * H;
+  const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+  $("#tt").style.gridTemplateColumns = `44px repeat(${days.length}, minmax(120px, 1fr))`;
+  let html = `<div class="tt-corner"></div>` + days.map(d => `<div class="tt-day${d === now.getDay() ? " today" : ""}">${DAYS[d]}</div>`).join("");
+  html += `<div class="tt-hours" style="height:${height}px">`;
+  for (let m = from; m < to; m += 60) html += `<span style="top:${(m - from) / 60 * H}px">${m / 60}h</span>`;
+  html += `</div>`;
+  days.forEach(d => {
+    const items = TT.filter(x => x.day === d).sort((a, b) => toMin(a.start) - toMin(b.start));
+    // Répartit les cours qui se chevauchent sur plusieurs colonnes
+    const lanes = [];
+    items.forEach(it => {
+      let l = lanes.findIndex(end => end <= toMin(it.start));
+      if (l < 0) { l = lanes.length; lanes.push(0); }
+      lanes[l] = toMin(it.end); it._lane = l;
+    });
+    const nl = Math.max(1, lanes.length);
+    html += `<div class="tt-col${d === now.getDay() ? " today" : ""}" style="height:${height}px;--h:${H}px">`;
+    items.forEach(it => {
+      const top = (toMin(it.start) - from) / 60 * H, h = (toMin(it.end) - toMin(it.start)) / 60 * H;
+      html += `<button type="button" class="tt-item" data-id="${esc(it.id)}" style="top:${top}px;height:${h - 3}px;left:calc(${it._lane / nl * 100}% + 3px);width:calc(${100 / nl}% - 6px);--c:${esc(it.color)}">
+        <b>${esc(it.name)}</b><span>${it.start.replace(":", "h")} – ${it.end.replace(":", "h")}${it.room ? " · " + esc(it.room) : ""}</span></button>`;
+    });
+    if (d === now.getDay() && nowMin > from && nowMin < to) html += `<i class="tt-now" style="top:${(nowMin - from) / 60 * H}px"></i>`;
+    html += `</div>`;
+  });
+  $("#tt").innerHTML = html;
+  $("#ttHint").textContent = TT.length && TT.every(x => String(x.id).startsWith("ex"))
+    ? "Ce sont des exemples : ajoute ton premier cours et ils disparaîtront."
+    : "Clique sur un créneau pour le modifier ou le supprimer.";
+}
+$("#tt").addEventListener("click", e => {
+  const b = e.target.closest(".tt-item"); if (!b) return;
+  const it = TT.find(x => x.id === b.dataset.id); if (!it) return;
+  ttEdit = it.id;
+  $("#ttName").value = it.name; $("#ttDay").value = it.day; $("#ttStart").value = it.start; $("#ttEnd").value = it.end; $("#ttRoom").value = it.room || "";
+  pickColor(it.color); $("#ttSubmit").textContent = "Enregistrer"; delBtn.hidden = cancelBtn.hidden = false;
+  $("#ttForm").scrollIntoView({ block: "nearest" }); $("#ttName").focus();
+});
+$("#ttIcs").addEventListener("click", () => {
+  const real = TT.filter(x => !String(x.id).startsWith("ex"));
+  if (!real.length) return toast("Ajoute d'abord tes cours");
+  const ymd = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  const e = s => s.replace(/[\\;,]/g, m => "\\" + m);
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const ev = real.flatMap(x => {
+    const d = new Date(); d.setDate(d.getDate() + ((x.day - d.getDay() + 7) % 7));
+    return ["BEGIN:VEVENT", `UID:tt-${x.id}@checkpoint`, `DTSTAMP:${stamp}`,
+      `DTSTART:${ymd(d)}T${x.start.replace(":", "")}00`, `DTEND:${ymd(d)}T${x.end.replace(":", "")}00`,
+      "RRULE:FREQ=WEEKLY", `SUMMARY:${e(x.name)}`, x.room ? `LOCATION:${e(x.room)}` : null, "END:VEVENT"].filter(Boolean);
+  });
+  download("emploi-du-temps.ics", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Checkpoint//FR", ...ev, "END:VCALENDAR"].join("\r\n"), "text/calendar");
+});
+function nextClass() {
+  const real = TT;
+  if (!real.length) return null;
+  const now = new Date(), d = now.getDay(), m = now.getHours() * 60 + now.getMinutes();
+  const cur = real.find(x => x.day === d && toMin(x.start) <= m && m < toMin(x.end));
+  if (cur) return { it: cur, now: true };
+  let best = null, bestDelta = Infinity;
+  real.forEach(x => {
+    let delta = ((x.day - d + 7) % 7) * 1440 + toMin(x.start) - m;
+    if (delta <= 0) delta += 7 * 1440;
+    if (delta < bestDelta) { bestDelta = delta; best = x; }
+  });
+  const dd = Math.floor((bestDelta + m) / 1440);
+  return { it: best, now: false, when: dd === 0 ? "Aujourd'hui" : dd === 1 ? "Demain" : DAYS[best.day] };
+}
+function renderDashClass() {
+  const n = nextClass();
+  if (!n) { $("#dashClassLbl").textContent = "Prochain cours"; $("#dashClass").textContent = "—"; $("#dashClassWhen").textContent = "Remplis ton emploi du temps"; return; }
+  $("#dashClassLbl").textContent = n.now ? "En ce moment" : "Prochain cours";
+  $("#dashClass").textContent = n.it.name;
+  $("#dashClassWhen").textContent = (n.now ? `jusqu'à ${n.it.end.replace(":", "h")}` : `${n.when} à ${n.it.start.replace(":", "h")}`) + (n.it.room ? ` · ${n.it.room}` : "");
+}
+renderTT();
+setInterval(() => { if (location.hash === "#planning") renderTT(); }, 60000);
+
+/* =========================================================
+   RECHERCHE GLOBALE (Ctrl + K)
+   ========================================================= */
+const plain = s => String(s).replace(/`|\*\*/g, "");
+let searchIndex = null, sSel = 0, sResults = [];
+function buildIndex() {
+  const idx = [];
+  $$(".nav a").forEach(a => idx.push({ type: "Section", title: a.textContent.trim(), text: "", go: () => { location.hash = a.dataset.route; } }));
+  C.forEach(c => {
+    idx.push({ type: "Cours", title: c.name, text: c.intro, go: () => { location.hash = "cours"; openCourse(c.id, 0); } });
+    c.lessons.forEach((l, i) => idx.push({ type: c.name, title: l.t,
+      text: [l.goal || "", l.exercise || "", ...l.body.map(b => typeof b === "string" ? b : (b.list || b.steps || []).join(" ") + " " + (b.tip || b.warn || "") + " " + (b.keys || []).flat().join(" ") + " " + (b.code || ""))].map(plain).join(" "),
+      go: () => { location.hash = "cours"; openCourse(c.id, i); } }));
+  });
+  K.glossary.forEach(([t, , d]) => idx.push({ type: "Glossaire", title: t, text: d, go: () => { location.hash = "glossaire"; $("#glSearch").value = t; renderGl(); } }));
+  K.resources.forEach(r => idx.push({ type: "Ressource", title: r.n, text: r.d + " " + r.c, url: r.u }));
+  $$("#outils .card h3").forEach(h => idx.push({ type: "Outil", title: h.textContent.replace(/^\W+/, "").trim(), text: "", go: () => { location.hash = "outils"; setTimeout(() => h.scrollIntoView({ block: "center" }), 50); } }));
+  idx.forEach(x => { x.nt = norm(x.title); x.nx = norm(x.text); });
+  return idx;
+}
+function runSearch() {
+  const q = norm($("#searchIn").value.trim());
+  const words = q.split(/\s+/).filter(Boolean);
+  if (!words.length) {
+    sResults = searchIndex.filter(x => x.type === "Section" || x.type === "Cours").slice(0, 12);
+  } else {
+    sResults = searchIndex.map(x => {
+      let sc = 0;
+      for (const w of words) {
+        if (x.nt.startsWith(w)) sc += 6; else if (x.nt.includes(w)) sc += 4; else if (x.nx.includes(w)) sc += 1; else return null;
+      }
+      return { x, sc };
+    }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 14).map(r => r.x);
+  }
+  sSel = 0; drawSearch();
+}
+function snippet(x) {
+  const q = norm($("#searchIn").value.trim()).split(/\s+/)[0];
+  if (!q || !x.text) return esc(x.text.slice(0, 90));
+  const i = x.nx.indexOf(q); if (i < 0) return esc(x.text.slice(0, 90));
+  const a = Math.max(0, i - 40);
+  return (a ? "…" : "") + esc(x.text.slice(a, i)) + "<mark>" + esc(x.text.slice(i, i + q.length)) + "</mark>" + esc(x.text.slice(i + q.length, i + 70)) + "…";
+}
+function drawSearch() {
+  $("#searchOut").innerHTML = sResults.length ? sResults.map((x, i) => {
+    const inner = `<small>${esc(x.type)}</small><b>${esc(x.title)}</b>${x.text ? `<span>${snippet(x)}</span>` : ""}`;
+    return `<li role="option" aria-selected="${i === sSel}">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" data-i="${i}">${inner}<em>↗</em></a>` : `<button type="button" data-i="${i}">${inner}</button>`}</li>`;
+  }).join("") : `<li class="s-empty">Aucun résultat. Essaie un autre mot (ex : « saut », « UV », « flexbox »).</li>`;
+  const sel = $("#searchOut [aria-selected=true]"); if (sel) sel.scrollIntoView({ block: "nearest" });
+}
+function openSearch() {
+  searchIndex = searchIndex || buildIndex();
+  $("#search").hidden = false; $("#searchIn").value = ""; runSearch(); $("#searchIn").focus();
+}
+function closeSearch() { $("#search").hidden = true; }
+function choose(i) {
+  const x = sResults[i]; if (!x) return;
+  if (x.url) { $(`#searchOut a[data-i="${i}"]`).click(); closeSearch(); return; }
+  closeSearch(); x.go();
+}
+$("#searchBtn").addEventListener("click", openSearch);
+$("#searchIn").addEventListener("input", runSearch);
+$("#search").addEventListener("click", e => {
+  if (e.target === $("#search")) return closeSearch();
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  if (b.tagName === "A") { closeSearch(); return; } // le lien s'ouvre normalement
+  choose(+b.dataset.i);
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#search").hidden ? openSearch() : closeSearch(); return; }
+  if (e.key === "/" && $("#search").hidden && !e.target.matches("input, textarea, select")) { e.preventDefault(); openSearch(); return; }
+  if ($("#search").hidden) return;
+  if (e.key === "Escape") closeSearch();
+  else if (e.key === "ArrowDown") { e.preventDefault(); sSel = Math.min(sResults.length - 1, sSel + 1); drawSearch(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); sSel = Math.max(0, sSel - 1); drawSearch(); }
+  else if (e.key === "Enter" && e.target === $("#searchIn")) { e.preventDefault(); choose(sSel); }
+});
+
 showTip();
 route();
+
+/* Appli installable et hors ligne (uniquement sur le site en ligne, pas dans un aperçu intégré) */
+if ("serviceWorker" in navigator && !spFramed && /^https?:$/.test(location.protocol)) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { /* pas de cache hors ligne */ }));
+}
 })();

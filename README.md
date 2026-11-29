@@ -12,7 +12,9 @@ Site 100 % statique : HTML, CSS et JavaScript, sans dépendance ni build. Les do
 | Section | Ce que ça fait |
 |---|---|
 | **Accueil** | Tableau de bord : prochaine deadline, pomodoros du jour, moyenne, conseil du jour |
-| **Cours** | 8 cours (HTML et ses balises, CSS, Git, C#, Unity, Unreal, Godot, Blender), 68 leçons : objectif, explications pas à pas, code copiable, étapes numérotées, exercices avec solution, bac à sable HTML/CSS, raccourcis, vidéos, docs et quiz, avec suivi de progression. Contenu dans `courses.js` et `courses-plus.js` |
+| **Planning** | Emploi du temps de la semaine (créneaux colorés, chevauchements gérés, ligne de l'heure actuelle), export .ics récurrent, cours en cours / prochain cours sur l'accueil |
+| **Cours** | 10 cours (HTML et ses balises, CSS, Git, C#, Unity, Unreal, Godot, Blender, Game design, Pixel art), 81 leçons : objectif, explications pas à pas, code copiable, étapes numérotées, exercices avec solution, bac à sable HTML/CSS, raccourcis, vidéos, docs et quiz, avec suivi de progression. Contenu dans `courses.js`, `courses-new.js` et `courses-plus.js` |
+| **Recherche** | Ctrl + K (ou /) : leçons, glossaire, ressources, outils et sections |
 | **Focus** | Minuteur Pomodoro (durées réglables, enchaînement auto, son, notifications, historique 7 jours, touche Espace) + lecteur **Spotify** (playlist, album ou titre) qui se lance pendant le focus et se coupe pendant les pauses |
 | **Deadlines** | Rendus/exams/jams avec compte à rebours, priorités, export **.ics** (rappel la veille), sauvegarde/import JSON |
 | **Moyenne** | Moyenne pondérée /20, mention, et **note nécessaire** sur les évaluations restantes pour atteindre un objectif |
@@ -22,6 +24,10 @@ Site 100 % statique : HTML, CSS et JavaScript, sans dépendance ni build. Les do
 | **Ressources** | 60+ liens filtrables : moteurs, cours, assets gratuits, sons, offres étudiantes, jams, business, emploi |
 | **Glossaire** | ~50 termes du game dev, de l'art et de l'esport |
 | **Carrière** | Checklist portfolio par filière, questions d'entretien, sites d'offres |
+
+## Appli installable et hors ligne
+
+Une fois en ligne (GitHub Pages), le site peut s'installer comme une appli (menu du navigateur → « Installer » ou « Ajouter à l'écran d'accueil ») et fonctionne sans connexion après la première visite (`manifest.webmanifest`, `sw.js`). Après une modification des fichiers, change le numéro de `CACHE` dans `sw.js` pour forcer la mise à jour.
 
 ## Lancer en local
 

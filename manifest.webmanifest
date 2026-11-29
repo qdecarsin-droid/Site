@@ -1,0 +1,21 @@
+{
+  "name": "Checkpoint, le QG des étudiants game dev",
+  "short_name": "Checkpoint",
+  "description": "Cours, emploi du temps, focus avec Spotify, deadlines, moyenne, game jam, GDD et ressources pour étudiants en jeu vidéo.",
+  "lang": "fr",
+  "start_url": "./#accueil",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0b14",
+  "theme_color": "#11111d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Focus", "url": "./#focus" },
+    { "name": "Planning", "url": "./#planning" },
+    { "name": "Cours", "url": "./#cours" }
+  ]
+}
