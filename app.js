@@ -100,7 +100,7 @@ function pomoDraw() {
   ring.style.strokeDashoffset = CIRC * (1 - ms / total);
   ring.style.stroke = P.mode === "focus" ? "var(--accent)" : "var(--ok)";
   $("#pomoState").textContent = P.running ? (P.mode === "focus" ? "Concentration…" : "Respire 🌿") : (ms < total ? "En pause" : "Prêt ?");
-  document.title = P.running ? `${txt} · ${labels[P.mode]}` : "Campus Kit";
+  document.title = P.running ? `${txt} · ${labels[P.mode]}` : "Checkpoint";
   return ms;
 }
 function pomoTick() { if (pomoDraw() <= 0) pomoDone(); }
@@ -127,7 +127,7 @@ function pomoDone() {
     toast("Session terminée ! 🎉");
     setMode(P.count % 4 === 0 ? "long" : "short");
   } else { toast("Pause finie, on y retourne 💪"); setMode("focus"); }
-  try { if ("Notification" in window && Notification.permission === "granted") new Notification("Campus Kit", { body: P.mode === "focus" ? "C'est reparti pour un focus." : "Pause bien méritée !" }); } catch { /* ignore */ }
+  try { if ("Notification" in window && Notification.permission === "granted") new Notification("Checkpoint", { body: P.mode === "focus" ? "C'est reparti pour un focus." : "Pause bien méritée !" }); } catch { /* ignore */ }
   pomoStats();
   if ($("#pomoAuto").checked) pomoStart();
 }
@@ -137,11 +137,13 @@ function pomoStart() {
   P.running = true; P.end = Date.now() + P.remaining;
   P.timer = setInterval(pomoTick, 250); pomoTick();
   $("#pomoStart").textContent = "Pause";
+  musicSync(P.mode === "focus");
 }
 function pomoStop() {
   if (!P.running) return;
   P.remaining = Math.max(0, P.end - Date.now()); P.running = false; clearInterval(P.timer);
   $("#pomoStart").textContent = "Reprendre"; pomoDraw();
+  musicSync(false);
 }
 function setMode(m) {
   pomoStop(); P.mode = m; P.remaining = P.dur[m] * 60000;
@@ -176,6 +178,86 @@ function pomoStats() {
   }).join("");
 }
 pomoDraw(); pomoStats();
+
+/* =========================================================
+   MUSIQUE (Spotify)
+   ========================================================= */
+const SP = { uri: null, ctrl: null, started: false, paused: true, api: null, apiLoading: false, want: null };
+const spFramed = (() => { try { return window.self !== window.top; } catch { return true; } })();
+const spIdeas = [["Lofi", "lofi study"], ["Deep Focus", "deep focus"], ["Musiques de jeux vidéo", "video game music study"], ["Synthwave", "synthwave focus"], ["Piano", "peaceful piano"], ["Bruit blanc", "white noise"]];
+$("#spIdeas").innerHTML = '<span class="c-meta">Trouver une playlist :</span>' +
+  spIdeas.map(([l, q]) => `<a class="chip" href="https://open.spotify.com/search/${encodeURIComponent(q)}/playlists" target="_blank" rel="noopener noreferrer">${esc(l)} ↗</a>`).join("");
+
+// Accepte https://open.spotify.com/(intl-xx/)type/ID?si=… ou spotify:type:ID
+function parseSpotify(str) {
+  const s = String(str).trim();
+  let m = s.match(/^spotify:(playlist|album|track|artist|episode|show):([A-Za-z0-9]{10,40})$/);
+  if (!m) m = s.match(/^https?:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(playlist|album|track|artist|episode|show)\/([A-Za-z0-9]{10,40})/);
+  return m ? { type: m[1], id: m[2] } : null;
+}
+function musicSync(play) {
+  if (!SP.uri || !$("#spSync").checked) return;
+  SP.want = play;
+  if (!SP.ctrl) return;
+  try {
+    if (play) { SP.started ? SP.ctrl.resume() : SP.ctrl.play(); SP.started = true; }
+    else if (SP.started) SP.ctrl.pause();
+  } catch { /* lecteur indisponible */ }
+}
+function spPlainIframe(t) {
+  $("#spPlayer").innerHTML = `<iframe title="Lecteur Spotify" src="https://open.spotify.com/embed/${t.type}/${t.id}?utm_source=generator&theme=0" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+}
+function spLoadApi(cb) {
+  if (SP.api) return cb(SP.api);
+  const prev = window.onSpotifyIframeApiReady;
+  window.onSpotifyIframeApiReady = api => { SP.api = api; if (prev) prev(api); cb(api); };
+  if (SP.apiLoading) return;
+  SP.apiLoading = true;
+  const sc = document.createElement("script");
+  sc.src = "https://open.spotify.com/embed/iframe-api/v1"; sc.async = true;
+  sc.onerror = () => { SP.apiLoading = false; cb(null); };
+  document.head.append(sc);
+}
+function spRender() {
+  const t = SP.uri && parseSpotify(SP.uri);
+  $("#spClear").hidden = !t;
+  $("#spSyncWrap").hidden = !t || spFramed;
+  if (!t) { $("#spPlayer").innerHTML = ""; $("#spNote").textContent = "Astuce : connecte-toi à Spotify dans ce navigateur pour écouter les titres en entier (sinon, extraits de 30 s)."; SP.ctrl = null; return; }
+  const open = `https://open.spotify.com/${t.type}/${t.id}`;
+  if (spFramed) {
+    // Dans un aperçu intégré (ex : claude.ai), les lecteurs externes sont bloqués : on propose d'ouvrir Spotify.
+    $("#spPlayer").innerHTML = `<a class="sp-open" href="${open}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M9.5 7.5v9l7-4.5z" fill="#000"/></svg><span><b>Ouvrir dans Spotify</b><small>${t.type} · ${t.id}</small></span></a>`;
+    $("#spNote").textContent = "Cette version du site ne peut pas afficher le lecteur Spotify. La musique s'ouvre dans Spotify ; sur le site en ligne (GitHub Pages ou en local), le lecteur s'affiche ici et suit le minuteur.";
+    return;
+  }
+  $("#spNote").textContent = "Le lecteur suit le minuteur si la case est cochée. Connecte-toi à Spotify dans ce navigateur pour écouter les titres en entier.";
+  const holder = document.createElement("div");
+  $("#spPlayer").innerHTML = ""; $("#spPlayer").append(holder);
+  SP.ctrl = null; SP.started = false;
+  const uri = `spotify:${t.type}:${t.id}`;
+  const fallback = setTimeout(() => { if (!SP.ctrl) spPlainIframe(t); }, 6000);
+  spLoadApi(api => {
+    if (!api) { clearTimeout(fallback); spPlainIframe(t); return; }
+    api.createController(holder, { uri, width: "100%", height: 352 }, ctrl => {
+      clearTimeout(fallback);
+      SP.ctrl = ctrl;
+      ctrl.addListener("playback_update", e => { SP.paused = e.data.isPaused; if (!e.data.isPaused) SP.started = true; });
+      if (SP.want) musicSync(true);
+    });
+  });
+}
+$("#spForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const t = parseSpotify($("#spUrl").value);
+  if (!t) return toast("Lien Spotify non reconnu");
+  SP.uri = `spotify:${t.type}:${t.id}`; store.set("spUri", SP.uri); spRender(); toast("Musique chargée 🎧");
+});
+$("#spClear").addEventListener("click", () => { SP.uri = null; store.set("spUri", null); $("#spUrl").value = ""; spRender(); });
+$("#spSync").checked = store.get("spSync", true);
+$("#spSync").addEventListener("change", e => store.set("spSync", e.target.checked));
+SP.uri = store.get("spUri", null);
+if (SP.uri) { const t = parseSpotify(SP.uri); if (t) $("#spUrl").value = `https://open.spotify.com/${t.type}/${t.id}`; }
+spRender();
 
 /* =========================================================
    DEADLINES
@@ -242,8 +324,8 @@ $("#dlIcs").addEventListener("click", () => {
   const items = DL.filter(x => !x.done); if (!items.length) return toast("Rien à exporter");
   const d = t => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const e = s => s.replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Campus Kit//FR", "CALSCALE:GREGORIAN",
-    ...items.flatMap(x => ["BEGIN:VEVENT", `UID:${x.id}@campus-kit`, `DTSTAMP:${d(Date.now())}`, `DTSTART:${d(x.date - 36e5)}`, `DTEND:${d(x.date)}`,
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Checkpoint//FR", "CALSCALE:GREGORIAN",
+    ...items.flatMap(x => ["BEGIN:VEVENT", `UID:${x.id}@checkpoint`, `DTSTAMP:${d(Date.now())}`, `DTSTART:${d(x.date - 36e5)}`, `DTEND:${d(x.date)}`,
       `SUMMARY:${e(`[${x.type}] ${x.title}`)}`, "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:${e(x.title)}`, "END:VALARM", "END:VEVENT"]),
     "END:VCALENDAR"].join("\r\n");
   download("deadlines.ics", ics, "text/calendar"); toast("Fichier .ics prêt (rappel la veille)");
@@ -537,7 +619,9 @@ function renderDash() {
    COURS
    ========================================================= */
 const C = window.COURSES || [];
-const cProg = store.get("coursProg", {});   // { idCours: [indices des leçons lues] }
+const cProg = store.get("coursRead", {});   // { idCours: [titres des leçons lues] }
+const readList = c => (cProg[c.id] || []).filter(t => c.lessons.some(l => l.t === t));
+const isRead = (c, i) => (cProg[c.id] || []).includes(c.lessons[i].t);
 const cQuiz = store.get("coursQuiz", {});   // { idCours: meilleur score }
 let cTrackF = "Tous", cur = null, curLesson = 0;
 
@@ -551,9 +635,10 @@ function hl(code, lang) {
   if (["bash", "gdscript", "text"].includes(lang)) h = h.replace(/(^|\s)(#[^\n]*)/gm, (m, a, b) => a + span(b));
   return h;
 }
+const guessLang = id => ({ html: "html", css: "css", git: "bash", csharp: "csharp", unity: "csharp", unreal: "cpp", godot: "gdscript", blender: "text" })[id] || "text";
 const langName = { html: "HTML", css: "CSS", csharp: "C#", cpp: "C++", gdscript: "GDScript", bash: "Terminal", text: "" };
 
-function courseDone(c) { return (cProg[c.id] || []).length; }
+function courseDone(c) { return readList(c).length; }
 function renderCourseCards() {
   const tracks = ["Tous", ...new Set(C.map(c => c.track))];
   $("#coursTrack").innerHTML = tracks.map(t => `<button type="button" class="chip${t === cTrackF ? " on" : ""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
@@ -578,8 +663,8 @@ function showCourseList() {
 }
 function openCourse(id, lesson) {
   cur = C.find(c => c.id === id); if (!cur) return showCourseList();
-  const read = cProg[cur.id] || [];
-  curLesson = lesson ?? (read.length && read.length < cur.lessons.length ? cur.lessons.findIndex((_, i) => !read.includes(i)) : 0);
+  const done = courseDone(cur);
+  curLesson = lesson ?? (done && done < cur.lessons.length ? cur.lessons.findIndex((_, i) => !isRead(cur, i)) : 0);
   store.set("coursCur", id);
   $("#coursList").hidden = true; $("#coursDetail").hidden = false;
   $("#coursHead").style.setProperty("--cc", cur.color);
@@ -591,12 +676,12 @@ function openCourse(id, lesson) {
 // Les pages « bonus » après les leçons : vidéos & docs, raccourcis, quiz
 const extras = [["videos", "▶ Vidéos & docs"], ["keys", "⌨ Raccourcis"], ["quiz", "✔ Quiz"]];
 function renderLessonNav() {
-  const read = cProg[cur.id] || [];
+  const done = courseDone(cur);
   const n = cur.lessons.length;
-  $("#lessonNav").innerHTML = `<div class="row between"><small class="c-meta">Progression</small><small class="c-meta">${read.length}/${n}</small></div>
-    <span class="meter thin"><span style="width:${read.length / n * 100}%"></span></span>
+  $("#lessonNav").innerHTML = `<div class="row between"><small class="c-meta">Progression</small><small class="c-meta">${done}/${n}</small></div>
+    <span class="meter thin"><span style="width:${done / n * 100}%"></span></span>
     <ol>${cur.lessons.map((l, i) => `<li><button type="button" data-l="${i}" class="${i === curLesson ? "on" : ""}">
-      <span class="ln ${read.includes(i) ? "ok" : ""}">${read.includes(i) ? "✓" : i + 1}</span>${esc(l.t)}</button></li>`).join("")}</ol>
+      <span class="ln ${isRead(cur, i) ? "ok" : ""}">${isRead(cur, i) ? "✓" : i + 1}</span>${esc(l.t)}</button></li>`).join("")}</ol>
     <ul>${extras.map(([k, l], j) => `<li><button type="button" data-l="${n + j}" class="${curLesson === n + j ? "on" : ""}">${l}</button></li>`).join("")}</ul>`;
 }
 $("#lessonNav").addEventListener("click", e => {
@@ -608,6 +693,7 @@ $("#lessonNav").addEventListener("click", e => {
 function block(b, li, bi) {
   if (typeof b === "string") return `<p>${inline(b)}</p>`;
   if (b.code != null) return `<div class="code"><div class="code-bar"><span>${langName[b.lang] || ""}</span><button type="button" class="copy-code">Copier</button></div><pre><code>${hl(b.code, b.lang)}</code></pre></div>`;
+  if (b.steps) return `<ol class="steps">${b.steps.map(x => `<li>${inline(x)}</li>`).join("")}</ol>`;
   if (b.list) return `<ul class="bullets">${b.list.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`;
   if (b.keys) return keysTable(b.keys);
   if (b.tip) return `<div class="callout tip-c"><b>Astuce</b><p>${inline(b.tip)}</p></div>`;
@@ -633,8 +719,11 @@ function renderLesson() {
   const n = cur.lessons.length; const el = $("#lessonBody");
   let html = "";
   if (curLesson < n) {
-    const l = cur.lessons[curLesson]; const read = (cProg[cur.id] || []).includes(curLesson);
-    html = `<small class="c-meta">Leçon ${curLesson + 1} / ${n}</small><h2>${esc(l.t)}</h2>${l.body.map((b, bi) => block(b, curLesson, bi)).join("")}
+    const l = cur.lessons[curLesson]; const read = isRead(cur, curLesson);
+    html = `<small class="c-meta">Leçon ${curLesson + 1} / ${n}</small><h2>${esc(l.t)}</h2>
+      ${l.goal ? `<div class="goal"><b>🎯 Objectif</b><span>${inline(l.goal)}</span></div>` : ""}
+      ${l.body.map((b, bi) => block(b, curLesson, bi)).join("")}
+      ${l.exercise ? `<div class="exercise"><b>✍ Exercice</b><p>${inline(l.exercise)}</p>${l.solution ? `<details><summary>Voir une solution</summary>${block({ code: l.solution, lang: guessLang(cur.id) })}</details>` : ""}</div>` : ""}
       <div class="lesson-foot">
         <button type="button" class="btn ghost" data-go="${curLesson - 1}" ${curLesson ? "" : "disabled"}>← Précédente</button>
         <button type="button" class="btn ${read ? "ghost" : "primary"}" id="markRead">${read ? "✓ Leçon lue" : "J'ai compris, suivante →"}</button>
@@ -664,10 +753,9 @@ $("#lessonBody").addEventListener("click", e => {
   const go = e.target.closest("[data-go]");
   if (go && !go.disabled) { curLesson = +go.dataset.go; renderLesson(); $("#lessonBody").scrollIntoView({ block: "start" }); return; }
   if (e.target.id === "markRead") {
-    const read = cProg[cur.id] || [];
-    if (!read.includes(curLesson)) { cProg[cur.id] = [...read, curLesson]; store.set("coursProg", cProg); }
+    if (!isRead(cur, curLesson)) { cProg[cur.id] = [...readList(cur), cur.lessons[curLesson].t]; store.set("coursRead", cProg); }
     curLesson++; renderLesson(); $("#lessonBody").scrollIntoView({ block: "start" });
-    if ((cProg[cur.id] || []).length === cur.lessons.length && curLesson === cur.lessons.length) toast("Toutes les leçons lues 🎉");
+    if (courseDone(cur) === cur.lessons.length && curLesson === cur.lessons.length) toast("Toutes les leçons lues 🎉");
     return;
   }
   if (e.target.matches(".copy-code")) { copy(e.target.closest(".code").querySelector("code").textContent, "Code copié"); return; }

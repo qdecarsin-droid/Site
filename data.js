@@ -1,4 +1,4 @@
-/* Données statiques du Campus Kit */
+/* Données statiques du Checkpoint */
 window.KIT = {
   tips: [
     "Commit petit et souvent : un message clair par fonctionnalité te sauvera la veille d'un rendu.",

@@ -1,4 +1,8 @@
-# Campus Kit 🎮
+<img src="logo.svg" width="72" alt="">
+
+# Checkpoint
+
+**Le QG des étudiants game dev.**
 
 Boîte à outils **non officielle** pour les étudiants en école de jeu vidéo (prog, art, game design, son, business/esport).
 Site 100 % statique : HTML, CSS et JavaScript, sans dépendance ni build. Les données restent dans le navigateur (localStorage).
@@ -8,8 +12,8 @@ Site 100 % statique : HTML, CSS et JavaScript, sans dépendance ni build. Les do
 | Section | Ce que ça fait |
 |---|---|
 | **Accueil** | Tableau de bord : prochaine deadline, pomodoros du jour, moyenne, conseil du jour |
-| **Cours** | 8 cours écrits (HTML et ses balises, CSS, Git, C#, Unity, Unreal, Godot, Blender) : leçons pas à pas, code copiable, bac à sable HTML/CSS en direct, raccourcis, vidéos conseillées, docs et quiz, avec suivi de progression. Contenu dans `courses.js` |
-| **Focus** | Minuteur Pomodoro (durées réglables, enchaînement auto, son, notifications, historique 7 jours, touche Espace) |
+| **Cours** | 8 cours (HTML et ses balises, CSS, Git, C#, Unity, Unreal, Godot, Blender), 68 leçons : objectif, explications pas à pas, code copiable, étapes numérotées, exercices avec solution, bac à sable HTML/CSS, raccourcis, vidéos, docs et quiz, avec suivi de progression. Contenu dans `courses.js` et `courses-plus.js` |
+| **Focus** | Minuteur Pomodoro (durées réglables, enchaînement auto, son, notifications, historique 7 jours, touche Espace) + lecteur **Spotify** (playlist, album ou titre) qui se lance pendant le focus et se coupe pendant les pauses |
 | **Deadlines** | Rendus/exams/jams avec compte à rebours, priorités, export **.ics** (rappel la veille), sauvegarde/import JSON |
 | **Moyenne** | Moyenne pondérée /20, mention, et **note nécessaire** sur les évaluations restantes pour atteindre un objectif |
 | **Game Jam** | Générateur de concept (thème, genre, mécanique, contrainte, ambiance) avec verrous + plan de bataille 48 h |

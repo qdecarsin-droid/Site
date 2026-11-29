@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Campus Kit</title>
-  <meta name="description" content="Boîte à outils non officielle pour étudiants en jeu vidéo : focus, deadlines, moyenne, game jam, GDD, outils dev/art et ressources.">
+  <title>Checkpoint</title>
+  <meta name="description" content="Checkpoint, le QG non officiel des étudiants en jeu vidéo pour étudiants en jeu vidéo : focus, deadlines, moyenne, game jam, GDD, outils dev/art et ressources.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c5cff'/><path d='M9 13h4v-4h2v4h4v2h-4v4h-2v-4H9z M21 12a1.5 1.5 0 1 0 0.01 0 M24 16a1.5 1.5 0 1 0 0.01 0' fill='white'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='cpg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url%28%23cpg%29'/%3E%3Crect x='16' y='12' width='5' height='40' rx='1' fill='%23fff'/%3E%3Crect x='11' y='49' width='15' height='5' rx='2' fill='%23fff'/%3E%3Crect x='21' y='12' width='30' height='21' fill='%23fff' fill-opacity='.28'/%3E%3Cg fill='%23fff'%3E%3Crect x='21' y='12' width='6' height='7'/%3E%3Crect x='33' y='12' width='6' height='7'/%3E%3Crect x='45' y='12' width='6' height='7'/%3E%3Crect x='27' y='19' width='6' height='7'/%3E%3Crect x='39' y='19' width='6' height='7'/%3E%3Crect x='21' y='26' width='6' height='7'/%3E%3Crect x='33' y='26' width='6' height='7'/%3E%3Crect x='45' y='26' width='6' height='7'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
 
 <aside class="sidebar">
   <div class="brand">
-    <span class="logo" aria-hidden="true">▲</span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true"><defs><linearGradient id="cpg-side" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#cpg-side)"/><rect x="16" y="12" width="5" height="40" rx="1" fill="#fff"/><rect x="11" y="49" width="15" height="5" rx="2" fill="#fff"/><rect x="21" y="12" width="30" height="21" fill="#fff" fill-opacity=".28"/><g fill="#fff"><rect x="21" y="12" width="6" height="7"/><rect x="33" y="12" width="6" height="7"/><rect x="45" y="12" width="6" height="7"/><rect x="27" y="19" width="6" height="7"/><rect x="39" y="19" width="6" height="7"/><rect x="21" y="26" width="6" height="7"/><rect x="33" y="26" width="6" height="7"/><rect x="45" y="26" width="6" height="7"/></g></svg>
     <div>
-      <strong>Campus Kit</strong>
-      <small>toolkit étudiant JV</small>
+      <strong>Checkpoint</strong>
+      <small>le QG des étudiants game dev</small>
     </div>
   </div>
   <nav class="nav" aria-label="Sections">
@@ -158,6 +158,25 @@
       <h3>Historique (7 jours)</h3>
       <div class="bars" id="pomoBars"></div>
     </div>
+  </div>
+
+  <div class="card music">
+    <div class="music-head">
+      <svg class="sp-logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M6.2 9.4c3.9-1.2 8.3-.8 11.7 1.1M6.8 12.6c3.2-.9 6.8-.6 9.6 1M7.4 15.6c2.6-.7 5.3-.4 7.5.8" stroke="#000" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>
+      <div>
+        <h3>Musique de focus</h3>
+        <p class="muted small-txt">Colle le lien d'une playlist, d'un album ou d'un titre Spotify (Partager → Copier le lien).</p>
+      </div>
+    </div>
+    <form class="music-form" id="spForm">
+      <input id="spUrl" type="text" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/playlist/…" aria-label="Lien Spotify">
+      <button class="btn primary" type="submit">Charger</button>
+      <button class="btn ghost" type="button" id="spClear" hidden>Retirer</button>
+    </form>
+    <div class="chips" id="spIdeas"></div>
+    <label class="check" id="spSyncWrap"><input type="checkbox" id="spSync" checked> Lancer la musique pendant le focus et la couper pendant les pauses</label>
+    <div id="spPlayer"></div>
+    <p class="muted small-txt" id="spNote"></p>
   </div>
 </section>
 
@@ -426,6 +445,7 @@
 
 <script src="data.js"></script>
 <script src="courses.js"></script>
+<script src="courses-plus.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
