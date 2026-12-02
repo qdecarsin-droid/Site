@@ -13,6 +13,7 @@ Site 100 % statique : HTML, CSS et JavaScript, sans dépendance ni build. Les do
 |---|---|
 | **Accueil** | Tableau de bord : prochaine deadline, pomodoros du jour, moyenne, conseil du jour |
 | **Planning** | Emploi du temps de la semaine (créneaux colorés, chevauchements gérés, ligne de l'heure actuelle), export .ics récurrent, cours en cours / prochain cours sur l'accueil |
+| **Assistant IA** | Agent Claude intégré (`agent.js`) : il lit tes deadlines, ton planning et tes notes, cherche dans les cours, le glossaire et les ressources, ouvre une leçon, ajoute ou coche une deadline, et peut chercher sur le web. Chacun utilise **sa propre clé API Anthropic**, gardée dans son navigateur. Le SDK n'est chargé qu'au premier message |
 | **Cours** | 10 cours (HTML et ses balises, CSS, Git, C#, Unity, Unreal, Godot, Blender, Game design, Pixel art), 81 leçons : objectif, explications pas à pas, code copiable, étapes numérotées, exercices avec solution, bac à sable HTML/CSS, raccourcis, vidéos, docs et quiz, avec suivi de progression. Contenu dans `courses.js`, `courses-new.js` et `courses-plus.js` |
 | **Recherche** | Ctrl + K (ou /) : leçons, glossaire, ressources, outils et sections |
 | **Focus** | Minuteur Pomodoro (durées réglables, enchaînement auto, son, notifications, historique 7 jours, touche Espace) + lecteur **Spotify** (playlist, album ou titre) qui se lance pendant le focus et se coupe pendant les pauses |

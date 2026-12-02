@@ -484,3 +484,29 @@ code, pre, kbd, textarea, .mono, .md-out, .result { font-variant-ligatures: none
   .search-btn em, .search-btn kbd { display: none; }
   .search-foot { display: none; }
 }
+
+/* ---------- Assistant IA ---------- */
+.ai-setup { margin-bottom: 16px; }
+.ai-setup summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.ai-setup .form-inline { margin: 12px 0; }
+.ai-chat { display: flex; flex-direction: column; gap: 12px; }
+.ai-log { display: flex; flex-direction: column; gap: 12px; min-height: 120px; max-height: 62vh; overflow-y: auto; padding-right: 4px; }
+.ai-log:empty::before { content: "Salut ! Je suis ton assistant Checkpoint. Demande-moi de l'aide sur un cours, ton planning ou tes rendus."; color: var(--muted); }
+.ai-msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.ai-msg.user { align-self: flex-end; background: color-mix(in srgb, var(--accent) 20%, var(--card2)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); white-space: pre-wrap; }
+.ai-msg.bot { align-self: flex-start; background: var(--card2); border: 1px solid var(--line); }
+.ai-msg.bot p { margin: 0 0 8px; }
+.ai-msg.bot p:last-child, .ai-msg.bot ul:last-child, .ai-msg.bot ol:last-child { margin-bottom: 0; }
+.ai-msg.bot ul, .ai-msg.bot ol { margin: 0 0 8px; padding-left: 22px; }
+.ai-msg.bot h4 { margin: 10px 0 6px; font-size: 1rem; }
+.ai-msg.bot .code { margin: 8px 0; }
+.ai-msg.bot a { color: var(--accent2); }
+.ai-msg.err { align-self: stretch; max-width: none; border: 1px solid var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.ai-tool { align-self: flex-start; font-size: .78rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 99px; padding: 3px 10px; }
+.ai-typing::after { content: "▍"; animation: blink 1s steps(2) infinite; color: var(--accent2); }
+@keyframes blink { 50% { opacity: 0; } }
+.ai-form { display: flex; flex-direction: column; gap: 8px; }
+.ai-form textarea { min-height: 56px; }
+.ai-actions { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 520px) { .ai-msg { max-width: 100%; } }
+.ai-sugg[hidden] { display: none; }

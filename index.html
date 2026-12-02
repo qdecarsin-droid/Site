@@ -27,6 +27,7 @@
   </div>
   <nav class="nav" aria-label="Sections">
     <a href="#accueil" data-route="accueil"><span>⌂</span>Accueil</a>
+    <a href="#assistant" data-route="assistant"><span>✦</span>Assistant IA</a>
     <a href="#cours" data-route="cours"><span>▶</span>Cours</a>
     <a href="#planning" data-route="planning"><span>▦</span>Planning</a>
     <a href="#focus" data-route="focus"><span>◷</span>Focus</a>
@@ -96,6 +97,51 @@
     <a class="card qlink" href="#gdd"><b>✎ Écrire un GDD</b><span>Formulaire → Markdown</span></a>
     <a class="card qlink" href="#outils"><b>⚙ Calculateurs</b><span>Frame budget, palettes, VRAM…</span></a>
     <a class="card qlink" href="#ressources"><b>★ Assets gratuits</b><span>3D, sons, sprites, tutos</span></a>
+  </div>
+</section>
+
+<!-- ============ ASSISTANT IA ============ -->
+<section id="assistant" class="view">
+  <header class="page-head">
+    <h1>Assistant IA</h1>
+    <p class="lead">Un agent qui connaît Checkpoint : il lit tes deadlines, ton planning et ta moyenne, cherche dans les cours, le glossaire et les ressources, peut ajouter un rendu pour toi et chercher sur le web.</p>
+  </header>
+
+  <details class="card ai-setup" id="aiSetup">
+    <summary><b>Réglages</b> <span class="muted small-txt" id="aiKeyState">clé API non configurée</span></summary>
+    <p class="muted small-txt">L'assistant utilise l'API Claude avec <b>ta propre clé</b> (à créer sur console.anthropic.com, facturée à l'usage). Elle reste dans ce navigateur et n'est envoyée qu'à api.anthropic.com. N'utilise pas cette fonction sur un ordinateur partagé.</p>
+    <div class="form-inline">
+      <label class="field grow"><span>Clé API Anthropic</span><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <label class="field"><span>Modèle</span>
+        <select id="aiModel">
+          <option value="claude-opus-5-5">Claude Opus 5.5 (le plus capable)</option>
+          <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (moins cher)</option>
+          <option value="claude-haiku-5-5">Claude Haiku 5.5 (le plus économique)</option>
+        </select>
+      </label>
+      <label class="field"><span>Recherche web</span><select id="aiWeb"><option value="1">Activée</option><option value="0">Désactivée</option></select></label>
+    </div>
+    <div class="row">
+      <button class="btn primary small" id="aiSave" type="button">Enregistrer</button>
+      <button class="btn ghost small" id="aiForget" type="button">Oublier la clé</button>
+    </div>
+  </details>
+
+  <div class="card ai-chat">
+    <div class="ai-log" id="aiLog" aria-live="polite"></div>
+    <div class="chips ai-sugg" id="aiSugg">
+      <button type="button" class="chip">Qu'est-ce que je dois rendre cette semaine ?</button>
+      <button type="button" class="chip">Fais-moi un plan de révision jusqu'à ma prochaine deadline</button>
+      <button type="button" class="chip">Explique-moi le delta time avec un exemple Unity</button>
+      <button type="button" class="chip">Quelle note me faut-il pour avoir 12 de moyenne ?</button>
+    </div>
+    <form class="ai-form" id="aiForm">
+      <textarea id="aiIn" rows="2" maxlength="8000" placeholder="Pose ta question… (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)" aria-label="Message"></textarea>
+      <div class="ai-actions">
+        <button class="btn ghost small" id="aiClear" type="button">Nouvelle conversation</button>
+        <button class="btn primary" id="aiSend" type="submit">Envoyer</button>
+      </div>
+    </form>
   </div>
 </section>
 
@@ -493,5 +539,6 @@
 <script src="courses-new.js"></script>
 <script src="courses-plus.js"></script>
 <script src="app.js"></script>
+<script type="module" src="agent.js"></script>
 </body>
 </html>

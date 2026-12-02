@@ -1010,6 +1010,40 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Enter" && e.target === $("#searchIn")) { e.preventDefault(); choose(sSel); }
 });
 
+/* =========================================================
+   PASSERELLE POUR L'ASSISTANT IA (agent.js)
+   ========================================================= */
+window.CK = {
+  deadlines: () => DL.map(x => ({ ...x })),
+  addDeadline({ title, type, date, prio }) {
+    const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: String(title).slice(0, 100), type, date, prio, done: false, };
+    DL.push(item); saveDL(); renderDash(); return { ...item };
+  },
+  setDeadlineDone(id, done) {
+    const item = DL.find(x => x.id === id); if (!item) return null;
+    item.done = !!done; saveDL(); renderDash(); return { ...item };
+  },
+  timetable: () => TT.map(x => ({ ...x })),
+  grades: () => ({ rows: GR.map(r => ({ ...r })), ...calcAvg() }),
+  courses: () => C.map(c => ({ id: c.id, name: c.name, track: c.track, level: c.level, lessons: c.lessons.map(l => l.t), read: readList(c).length })),
+  searchLessons(q, max = 4) {
+    const words = norm(q).split(/\s+/).filter(w => w.length > 1);
+    const hits = [];
+    C.forEach(c => c.lessons.forEach((l, i) => {
+      const text = [l.goal || "", ...l.body.map(b => typeof b === "string" ? b : [...(b.list || b.steps || []), b.tip || "", b.warn || "", b.code || ""].join("\n")), l.exercise || ""].map(plain).join("\n");
+      const nt = norm(l.t), nx = norm(text);
+      let sc = 0; words.forEach(w => { if (nt.includes(w)) sc += 5; else if (nx.includes(w)) sc += 1; });
+      if (sc) hits.push({ sc, courseId: c.id, course: c.name, lessonIndex: i, title: l.t, text: text.slice(0, 1800) });
+    }));
+    return hits.sort((a, b) => b.sc - a.sc).slice(0, max).map(({ sc, ...h }) => h);
+  },
+  glossary: q => { const n = norm(q); return K.glossary.filter(([t, , d]) => norm(t + " " + d).includes(n)).slice(0, 8).map(([t, cat, d]) => ({ terme: t, categorie: cat, definition: d })); },
+  resources: q => { const n = norm(q); return K.resources.filter(r => norm(`${r.n} ${r.d} ${r.c}`).includes(n)).slice(0, 10).map(r => ({ nom: r.n, description: r.d, categorie: r.c, url: r.u })); },
+  openLesson(courseId, i) { if (!C.some(c => c.id === courseId)) return false; location.hash = "cours"; openCourse(courseId, i); return true; },
+  go(section) { if (!routes.includes(section)) return false; location.hash = section; return true; },
+  esc, toast, store, copy
+};
+
 showTip();
 route();
 

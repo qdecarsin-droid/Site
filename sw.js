@@ -1,7 +1,7 @@
 /* Service worker de Checkpoint : le site fonctionne hors ligne après une première visite. */
-const CACHE = "checkpoint-v1";
+const CACHE = "checkpoint-v2";
 const FILES = [
-  "./", "./index.html", "./style.css", "./app.js", "./data.js",
+  "./", "./index.html", "./style.css", "./app.js", "./agent.js", "./data.js",
   "./courses.js", "./courses-new.js", "./courses-plus.js",
   "./logo.svg", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"
 ];
